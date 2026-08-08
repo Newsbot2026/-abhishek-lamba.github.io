@@ -145,16 +145,6 @@
       z-index: -2;
     }
 
-    body::after {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-      pointer-events: none;
-      z-index: -1;
-      opacity: 0.5;
-    }
-
     a { color: inherit; text-decoration: none; }
     img { max-width: 100%; display: block; }
     button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
@@ -504,4 +494,726 @@
     }
     .marquee-track span::after { content: '◆'; font-size: 8px; color: var(--accent-deep); }
 
-    /* =======================
+    /* ============================================================
+       STATS / HIGHLIGHTS
+       ============================================================ */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+      background: var(--border-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .stat-cell {
+      background: var(--bg-surface); padding: 34px 28px;
+      transition: background 0.3s ease;
+    }
+    .stat-cell:hover { background: var(--bg-elevated); }
+    .stat-num {
+      font-family: var(--font-display); font-size: clamp(30px, 3.4vw, 40px); font-weight: 600;
+      background: linear-gradient(135deg, var(--accent-bright), var(--accent-deep));
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .stat-label {
+      font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.05em; margin-top: 10px; line-height: 1.5;
+    }
+    @media (max-width: 760px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    /* ============================================================
+       EXPERTISE / SKILL CHIPS
+       ============================================================ */
+    .expertise-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 56px; }
+    @media (max-width: 760px) { .expertise-grid { grid-template-columns: 1fr; } }
+    .expertise-group h4 {
+      font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--accent);
+      text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 16px;
+    }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .chip {
+      font-size: 13.5px; color: var(--text-secondary);
+      border: 1px solid var(--border-default);
+      background: var(--bg-glass);
+      padding: 8px 16px; border-radius: 100px;
+      transition: border-color 0.2s ease, color 0.2s ease;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent-bright); }
+    .chip.learning {
+      border: 1px dashed var(--pending); color: var(--pending);
+      background: rgba(245, 185, 92, 0.08);
+      display: inline-flex; align-items: center; gap: 7px;
+    }
+    .chip.learning::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--pending); }
+
+    /* ============================================================
+       PROJECT CARDS
+       ============================================================ */
+    .project-card {
+      position: relative;
+      background: var(--bg-glass);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      padding: clamp(26px, 4vw, 40px);
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+    .project-card::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(400px circle at var(--mx, 50%) var(--my, 0%), rgba(232,195,158,0.08), transparent 60%);
+      opacity: 0; transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+    .project-card:hover::before { opacity: 1; }
+    .project-top {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+      flex-wrap: wrap; margin-bottom: 26px; position: relative; z-index: 1;
+    }
+    .project-title { font-family: var(--font-display); font-size: 22px; font-weight: 600; }
+    .project-org {
+      font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.06em; margin-top: 6px;
+    }
+    .project-status {
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
+      padding: 6px 14px; border-radius: 100px; white-space: nowrap;
+      background: var(--success-glow); color: var(--success);
+      text-transform: uppercase; letter-spacing: 0.04em;
+      border: 1px solid rgba(74,222,128,0.3);
+    }
+    .project-status.building {
+      background: rgba(245,185,92,0.1); color: var(--pending); border-color: rgba(245,185,92,0.3);
+    }
+    .stage-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-bottom: 22px;
+      position: relative; z-index: 1;
+    }
+    @media (max-width: 780px) { .stage-grid { grid-template-columns: 1fr; } }
+    .stage { border-left: 2px solid var(--border-default); padding-left: 16px; }
+    .stage-label {
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; color: var(--accent);
+      text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px;
+    }
+    .stage p { font-size: 14.5px; color: var(--text-secondary); line-height: 1.6; }
+    .tech-row {
+      display: flex; flex-wrap: wrap; gap: 8px; padding-top: 20px;
+      border-top: 1px solid var(--border-subtle); position: relative; z-index: 1;
+    }
+    .tech-tag {
+      font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted);
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+      padding: 5px 11px; border-radius: 6px;
+    }
+
+    /* ============================================================
+       EXPERIENCE TIMELINE
+       ============================================================ */
+    .timeline { position: relative; }
+    .timeline::before {
+      content: ''; position: absolute; left: 5px; top: 6px; bottom: 6px; width: 1px;
+      background: linear-gradient(180deg, var(--accent-deep), var(--border-subtle) 90%);
+    }
+    .tl-item { position: relative; padding-left: 36px; margin-bottom: 42px; }
+    .tl-item:last-child { margin-bottom: 0; }
+    .tl-dot {
+      position: absolute; left: 0; top: 5px; width: 11px; height: 11px; border-radius: 50%;
+      background: var(--bg-base); border: 2px solid var(--text-faded);
+    }
+    .tl-item.current .tl-dot {
+      border-color: var(--accent); background: var(--accent-bright);
+      box-shadow: 0 0 0 4px var(--accent-glow);
+    }
+    .tl-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+    .tl-role { font-family: var(--font-display); font-size: 19px; font-weight: 600; }
+    .tl-org { color: var(--accent-bright); font-size: 14.5px; font-weight: 500; margin-top: 3px; }
+    .tl-meta { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); text-align: right; }
+    .tl-bullets { margin: 16px 0 0; padding-left: 20px; color: var(--text-secondary); font-size: 14.5px; }
+    .tl-bullets li { margin-bottom: 8px; }
+    .tl-bullets li::marker { color: var(--accent-deep); }
+    .tl-tech { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+
+    /* ============================================================
+       EDUCATION / CERTS
+       ============================================================ */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+    @media (max-width: 760px) { .two-col { grid-template-columns: 1fr; gap: 36px; } }
+    .simple-list { }
+    .simple-list li {
+      padding: 18px 0; border-bottom: 1px solid var(--border-subtle);
+      display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .simple-list li:last-child { border-bottom: none; }
+    .simple-list .title { font-weight: 600; font-size: 15px; color: var(--text-primary); }
+    .simple-list .sub { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+    .simple-list .when { font-family: var(--font-mono); font-size: 12px; color: var(--accent); white-space: nowrap; }
+
+    /* ============================================================
+       CONTACT / FOOTER
+       ============================================================ */
+    .contact-section { padding-top: clamp(80px, 12vh, 140px); }
+    .contact-card {
+      background: linear-gradient(160deg, var(--bg-elevated), var(--bg-surface));
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-xl);
+      padding: clamp(40px, 6vw, 76px);
+      text-align: center;
+      box-shadow: var(--shadow-elevated);
+    }
+    .contact-title { max-width: 720px; margin-inline: auto; }
+    .contact-links {
+      margin-top: 42px; display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;
+    }
+    .contact-link {
+      font-family: var(--font-mono); font-size: 13px; color: var(--text-secondary);
+      border: 1px solid var(--border-default); padding: 12px 20px; border-radius: 100px;
+      display: inline-flex; align-items: center; gap: 8px;
+      transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+    .contact-link:hover { border-color: var(--accent); color: var(--accent-bright); transform: translateY(-2px); }
+
+    footer.site-footer {
+      padding: 40px var(--gutter) 50px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      max-width: var(--container); margin-inline: auto;
+      font-family: var(--font-mono); font-size: 12px; color: var(--text-faded);
+      border-top: 1px solid var(--border-subtle); margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= NAV ================= -->
+  <nav class="nav" id="nav">
+    <div class="nav-inner">
+      <a href="#hero" class="nav-logo">
+        <span class="nav-logo-mark"><img src="profile-thumb.jpg" alt="Abhishek Lamba"></span>
+        Abhishek Lamba
+      </a>
+      <div class="nav-links">
+        <a href="#work">Work</a>
+        <a href="#experience">Experience</a>
+        <a href="#skills">Skills</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <a href="cv.pdf" download class="nav-cta desktop-only">Download CV ↓</a>
+      <button class="nav-burger" id="burgerBtn" aria-label="Open menu"><span></span></button>
+    </div>
+  </nav>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <button class="mobile-close" id="closeBtn" aria-label="Close menu">✕</button>
+    <a href="#work">Work</a>
+    <a href="#experience">Experience</a>
+    <a href="#skills">Skills</a>
+    <a href="#contact">Contact</a>
+    <a href="cv.pdf" download class="nav-cta">Download CV ↓</a>
+  </div>
+
+  <!-- ================= HERO ================= -->
+  <header class="hero" id="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-status"><span class="pulse"></span> AI Automation Engineer · New Delhi, India</div>
+        <h1 class="hero-title">I design <em>autonomous workflows</em><br>where businesses used to<br>rely on manual work.</h1>
+        <p class="hero-lede">6+ years across business operations and marketing, the last 1.5+ years spent building production AI automation systems — with n8n, Claude, and OpenAI orchestrating the work that used to sit on someone's desk.</p>
+        <div class="hero-ctas">
+          <a href="#work" class="btn btn-primary">View case studies →</a>
+          <a href="cv.pdf" download class="btn btn-ghost">Download CV</a>
+        </div>
+        <div class="hero-stats">
+          <div><div class="hero-stat-num">6+</div><div class="hero-stat-label">Years experience</div></div>
+          <div><div class="hero-stat-num">₹4.5L+</div><div class="hero-stat-label">Revenue in 1 month</div></div>
+          <div><div class="hero-stat-num">24×7</div><div class="hero-stat-label">Autonomous workflows</div></div>
+        </div>
+      </div>
+      <div class="hero-portrait">
+        <img src="profile.jpg" alt="Abhishek Lamba portrait">
+        <div class="hero-portrait-badge">
+          <div>
+            <div class="role">Automation Engineer</div>
+            <div class="loc">Available for full-time roles</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MARQUEE ================= -->
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <span>n8n</span><span>Claude</span><span>OpenAI</span><span>REST APIs</span><span>Webhooks</span>
+      <span>Razorpay API</span><span>Telegram Bot API</span><span>Prompt Engineering</span><span>AI Agents</span>
+      <span>n8n</span><span>Claude</span><span>OpenAI</span><span>REST APIs</span><span>Webhooks</span>
+      <span>Razorpay API</span><span>Telegram Bot API</span><span>Prompt Engineering</span><span>AI Agents</span>
+    </div>
+  </div>
+
+  <!-- ================= HIGHLIGHTS ================= -->
+  <section>
+    <div class="container reveal">
+      <div class="stats-grid">
+        <div class="stat-cell"><div class="stat-num">6+</div><div class="stat-label">Years professional experience</div></div>
+        <div class="stat-cell"><div class="stat-num">1.5+</div><div class="stat-label">Years focused on AI automation</div></div>
+        <div class="stat-cell"><div class="stat-num">6</div><div class="stat-label">AI automation systems shipped</div></div>
+        <div class="stat-cell"><div class="stat-num">₹4.5L+</div><div class="stat-label">Advisory revenue in 1 month</div></div>
+        <div class="stat-cell"><div class="stat-num">24×7</div><div class="stat-label">Autonomous workflows in production</div></div>
+        <div class="stat-cell"><div class="stat-num">200+</div><div class="stat-label">Global news sources monitored</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SKILLS ================= -->
+  <section id="skills">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-eyebrow">Engineering Expertise</div>
+        <h2 class="section-title">The <em>stack</em> behind the systems.</h2>
+        <p class="section-subtitle">Tools and platforms used to design, ship, and operate automation end-to-end — from trigger to production.</p>
+      </div>
+      <div class="expertise-grid reveal">
+        <div class="expertise-group">
+          <h4>AI Automation</h4>
+          <div class="chip-row">
+            <span class="chip">AI Agents</span><span class="chip">Workflow Automation</span>
+            <span class="chip">Business Process Automation</span><span class="chip">Prompt Engineering</span>
+            <span class="chip">LLM Applications</span><span class="chip">Automation Architecture</span>
+          </div>
+        </div>
+        <div class="expertise-group">
+          <h4>Workflow Orchestration</h4>
+          <div class="chip-row">
+            <span class="chip">n8n</span><span class="chip">REST APIs</span><span class="chip">Webhooks</span>
+            <span class="chip">Event-driven Automation</span><span class="chip">Conditional Logic</span>
+          </div>
+        </div>
+        <div class="expertise-group">
+          <h4>AI Platforms</h4>
+          <div class="chip-row">
+            <span class="chip">Claude</span><span class="chip">OpenAI</span><span class="chip">Gemini</span>
+            <span class="chip">Anthropic</span><span class="chip">Perplexity</span><span class="chip">ElevenLabs</span>
+          </div>
+        </div>
+        <div class="expertise-group">
+          <h4>Business Automation</h4>
+          <div class="chip-row">
+            <span class="chip">CRM Automation</span><span class="chip">Customer Journey Automation</span>
+            <span class="chip">Knowledge Automation</span><span class="chip">Email Automation</span>
+            <span class="chip">Research Automation</span><span class="chip">Content Automation</span>
+          </div>
+        </div>
+        <div class="expertise-group">
+          <h4>Development &amp; Integrations</h4>
+          <div class="chip-row">
+            <span class="chip">GitHub</span><span class="chip">VS Code</span><span class="chip">Google Sheets API</span>
+            <span class="chip">Telegram Bot API</span><span class="chip">WordPress API</span><span class="chip">Razorpay API</span>
+          </div>
+        </div>
+        <div class="expertise-group">
+          <h4>Analytics</h4>
+          <div class="chip-row">
+            <span class="chip">GA4</span><span class="chip">Search Console</span><span class="chip">Ahrefs</span><span class="chip">SEMrush</span>
+          </div>
+        </div>
+        <div class="expertise-group" style="grid-column: 1 / -1;">
+          <h4>Currently Learning</h4>
+          <div class="chip-row">
+            <span class="chip learning">Python</span><span class="chip learning">Docker</span>
+            <span class="chip learning">MCP</span><span class="chip learning">RAG</span>
+            <span class="chip learning">Supabase</span><span class="chip learning">PostgreSQL</span>
+            <span class="chip learning">Vector Databases</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PROJECTS ================= -->
+  <section id="work">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-eyebrow">Case Studies</div>
+        <h2 class="section-title">Selected <em>automation</em> work.</h2>
+        <p class="section-subtitle">Every system below ships as trigger → process → output — the same shape as the workflows they automate.</p>
+      </div>
+
+      <div class="project-card reveal" data-tilt>
+        <div class="project-top">
+          <div>
+            <div class="project-title">AI-Powered Tax Advisory Platform</div>
+            <div class="project-org">Finogent Solutions LLP</div>
+          </div>
+          <span class="project-status">Live · Generating revenue</span>
+        </div>
+        <div class="stage-grid">
+          <div class="stage">
+            <div class="stage-label">Trigger / Problem</div>
+            <p>Clients filing ITRs frequently missed eligible deductions due to purely manual document review.</p>
+          </div>
+          <div class="stage">
+            <div class="stage-label">Process / Solution</div>
+            <p>Users upload Aadhaar, PAN, and past ITR records. An LLM-driven workflow analyses filing history, surfaces missed deductions, and recommends tax-saving opportunities, with Razorpay handling paid advisory checkout.</p>
+          </div>
+          <div class="stage">
+            <div class="stage-label">Output / Impact</div>
+            <p>Generated more than ₹4.5L in advisory revenue within one month while cutting manual review effort.</p>
+          </div>
+        </div>
+        <div class="tech-row">
+          <span class="tech-tag">Claude</span><span class="tech-tag">n8n</span><span class="tech-tag">REST APIs</span>
+          <span class="tech-tag">Razorpay API</span><span class="tech-tag">Google Sheets</span><span class="tech-tag">Webhooks</span>
+        </div>
+      </div>
+
+      <div class="project-card reveal" data-tilt>
+        <div class="project-top">
+          <div>
+            <div class="project-title">Customer Journey Automation Engine</div>
+            <div class="project-org">Finogent Solutions LLP</div>
+          </div>
+          <span class="project-status">Live · In production</span>
+        </div>
+        <div class="stage-grid">
+          <div class="stage">
+            <div class="stage-label">Trigger / Problem</div>
+            <p>Every customer received the same manual email sequence, regardless of how engaged they actually were.</p>
+          </div>
+          <div class="stage">
+            <div class="stage-label">Process / Solution</div>
+            <p>A behaviour-driven engine branches on email opens, sends reminders after two days of silence, and routes cold leads separately — layered with newsletters and WhatsApp follow-ups for engaged users.</p>
+          </div>
+          <div class="stage">
+            <div class="stage-label">Output / Impact</div>
+            <p>Eliminated repetitive manual follow-up and standardized communication across the full customer lifecycle.</p>
+          </div>
+        </div>
+        <div class="tech-row">
+          <span class="tech-tag">n8n</span><span class="tech-tag">Email Automation</span><span class="tech-tag">WhatsApp Automation</span><span class="tech-tag">Webhooks</span>
+        </div>
+      </div>
+
+      <div class="project-card reveal" data-tilt>
+        <div class="project-top">
+          <div>
+            <div class="project-title">Telegram Newsletter Automation</div>
+            <div class="project-org">Finogent Solutions LLP</div>
+          </div>
+          <span class="project-status">Live · Zero-touch</span>
+        </div>
+        <div class="stage-grid">
+          <div class="stage">
+            <div class="stage-label">Trigger / Problem</div>
+            <p>Weekly newsletter distribution to Telegram subscribers required manual scheduling and onboarding.</p>
+          </div>
+          <div class="stage">
+            <div class="stage-label">Process / Solution</div>
+            <p>An automated pipeline handles subscriber onboarding, scheduling, and content delivery end-to-end.</p>
+          </div>
+          <div class="stage">
+            <div class="stage-label">Output / Impact</div>
+            <p>Runs with zero manual intervention on a fixed weekly cadence.</p>
+          </div>
+        </div>
+        <div class="tech-row">
+          <span class="tech-tag">n8n</span><span class="tech-tag">Telegram Bot API</span><span class="tech-tag">Webhooks</span>
+        </div>
+      </div>
+
+      <div class="project-card reveal" data-tilt>
+        <div class="project-top">
+          <div>
+            <div class="project-title">AI News Intelligence Agent</div>
+            <div class="project-org">Personal Project</div>
+          </div>
+          <span class="project-status">Live · 24×7</span>
+        </div>
+        <div class="stage-grid">
+          <div class="stage">
+            <div class="stage-label">Trigger / Problem</div>
+            <p>Tracking geopolitics-relevant coverage across 200+ global sources by hand doesn't scale.</p>
+          </div>
+          <div class="stage">
+            <div class="stage-label">Process / Solution</div>
+            <p>A background agent continuously monitors sources, filters for relevance, then generates a full content package: topic, hook, script, CTA, thumbnail prompt, SEO title, caption, and hashtags.</p>
+          </div>
+          <div class="stage">
+            <div class="stage-label">Output / Impact</div>
+            <p>Finished content packages are delivered directly to Telegram, ready to publish.</p>
+          </div>
+        </div>
+        <div class="tech-row">
+          <span class="tech-tag">Claude</span><span class="tech-tag">n8n</span><span class="tech-tag">RSS</span>
+          <span class="tech-tag">Telegram Bot API</span><span class="tech-tag">REST APIs</span>
+        </div>
+      </div>
+
+      <div class="project-card reveal" data-tilt>
+        <div class="project-top">
+          <div>
+            <div class="project-title">Autonomous Job Discovery Agent</div>
+            <div class="project-org">Personal Project</div>
+          </div>
+          <span class="project-status">Live · Daily run</span>
+        </div>
+        <div class="stage-grid">
+          <div class="stage">
+            <div class="stage-label">Trigger / Problem</div>
+            <p>Manually searching and tracking relevant job openings against personal criteria is repetitive.</p>
+          </div>
+          <div class="stage">
+            <div class="stage-label">Process / Solution</div>
+            <p>Matches resume data, experience, salary expectations, and preferred locations against new listings, then prepares applications inside a structured workflow.</p>
+          </div>
+          <div class="stage">
+            <div class="stage-label">Output / Impact</div>
+            <p>Runs automatically on a daily schedule with no manual searching required.</p>
+          </div>
+        </div>
+        <div class="tech-row">
+          <span class="tech-tag">Claude</span><span class="tech-tag">n8n</span><span class="tech-tag">REST APIs</span>
+        </div>
+      </div>
+
+      <div class="project-card reveal" data-tilt>
+        <div class="project-top">
+          <div>
+            <div class="project-title">Multi-Agent SEO Automation Platform</div>
+            <div class="project-org">Personal Project</div>
+          </div>
+          <span class="project-status building">Architecting</span>
+        </div>
+        <div class="stage-grid">
+          <div class="stage">
+            <div class="stage-label">Trigger / Problem</div>
+            <p>Running SEO well requires a full team across technical SEO, content, and analytics.</p>
+          </div>
+          <div class="stage">
+            <div class="stage-label">Process / Solution</div>
+            <p>A modular platform where specialized agents independently own technical SEO, keyword research, content generation, analytics, and publishing.</p>
+          </div>
+          <div class="stage">
+            <div class="stage-label">Output / Impact</div>
+            <p>Architecture is complete; development is in progress toward reusable, scalable components.</p>
+          </div>
+        </div>
+        <div class="tech-row">
+          <span class="tech-tag">n8n</span><span class="tech-tag">Claude</span><span class="tech-tag">GA4</span>
+          <span class="tech-tag">Search Console</span><span class="tech-tag">Ahrefs</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= EXPERIENCE ================= -->
+  <section id="experience">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-eyebrow">Experience</div>
+        <h2 class="section-title">Where the <em>work</em> happened.</h2>
+        <p class="section-subtitle">Full run history, oldest to most recent.</p>
+      </div>
+
+      <div class="timeline reveal">
+        <div class="tl-item current">
+          <div class="tl-dot"></div>
+          <div class="tl-head">
+            <div>
+              <div class="tl-role">Social Media Manager | AI Automation Initiatives</div>
+              <div class="tl-org">Finogent Solutions LLP</div>
+            </div>
+            <div class="tl-meta">Aug 2024 – Apr 2026<br>New Delhi, India</div>
+          </div>
+          <ul class="tl-bullets">
+            <li>Led AI automation initiatives alongside marketing responsibilities — identified repetitive business operations and converted them into intelligent automated workflows.</li>
+            <li>Designed and deployed AI-powered automation systems using Claude, OpenAI, n8n, REST APIs, and Webhooks.</li>
+            <li>Built the AI-Powered Tax Advisory Platform, Customer Journey Automation Engine, and Telegram Newsletter Automation system.</li>
+            <li>Integrated AI workflows with Razorpay, customer communication channels, and internal operational processes.</li>
+            <li>Helped launch an AI-assisted advisory service generating more than ₹4.5L in advisory revenue.</li>
+            <li>Partnered directly with leadership to analyse operational challenges and design scalable automation solutions.</li>
+          </ul>
+          <div class="tl-tech">
+            <span class="tech-tag">Claude</span><span class="tech-tag">OpenAI</span><span class="tech-tag">n8n</span>
+            <span class="tech-tag">REST APIs</span><span class="tech-tag">Webhooks</span><span class="tech-tag">Google Sheets API</span>
+            <span class="tech-tag">Telegram Bot API</span><span class="tech-tag">Razorpay API</span>
+          </div>
+        </div>
+
+        <div class="tl-item current">
+          <div class="tl-dot"></div>
+          <div class="tl-head">
+            <div>
+              <div class="tl-role">AI Automation Engineer — Freelance</div>
+              <div class="tl-org">India Federation for Investors &amp; Global Traders (IFIGT)</div>
+            </div>
+            <div class="tl-meta">Apr 2025 – Present<br>Remote</div>
+          </div>
+          <ul class="tl-bullets">
+            <li>Developed AI-assisted research workflows supporting policy analysis, executive documentation, and strategic communication.</li>
+            <li>Built reusable knowledge-automation pipelines for newsletters, reports, and executive communication.</li>
+            <li>Automated research collection, document preparation, and information organisation using LLM-powered workflows.</li>
+          </ul>
+          <div class="tl-tech">
+            <span class="tech-tag">Claude</span><span class="tech-tag">ChatGPT</span><span class="tech-tag">Perplexity</span>
+            <span class="tech-tag">n8n</span><span class="tech-tag">Google Workspace</span>
+          </div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-head">
+            <div>
+              <div class="tl-role">Digital Marketing Executive</div>
+              <div class="tl-org">Dew Solutions Pvt. Ltd.</div>
+            </div>
+            <div class="tl-meta">Jan 2024 – Jul 2024<br>New Delhi</div>
+          </div>
+          <ul class="tl-bullets">
+            <li>Managed structured digital campaign operations across multiple brands.</li>
+            <li>Standardised campaign execution workflows and creator management processes.</li>
+            <li>Supported influencer campaign execution using repeatable operational systems.</li>
+          </ul>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-head">
+            <div>
+              <div class="tl-role">Social Media Manager</div>
+              <div class="tl-org">Pinaka Entertainment Pvt. Ltd.</div>
+            </div>
+            <div class="tl-meta">Jun 2022 – Oct 2023<br>New Delhi</div>
+          </div>
+          <ul class="tl-bullets">
+            <li>Standardised content production workflows across creative, editing, and publishing teams.</li>
+            <li>Improved operational coordination through process optimisation and workflow documentation.</li>
+            <li>Collaborated across marketing, creative, and production teams to streamline campaign execution.</li>
+          </ul>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-head">
+            <div>
+              <div class="tl-role">Outreach Executive &amp; Social Media Analyst</div>
+              <div class="tl-org">Sveltetech Technology Pvt. Ltd.</div>
+            </div>
+            <div class="tl-meta">Oct 2020 – Apr 2022<br>New Delhi</div>
+          </div>
+          <ul class="tl-bullets">
+            <li>Conducted structured competitive research across international technology companies.</li>
+            <li>Built repeatable lead-generation and outreach workflows.</li>
+            <li>Prepared market intelligence reports supporting business development initiatives.</li>
+          </ul>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-head">
+            <div>
+              <div class="tl-role">Sales Executive</div>
+              <div class="tl-org">Samsung India Electronics</div>
+            </div>
+            <div class="tl-meta">Sep 2019 – Aug 2020<br>New Delhi</div>
+          </div>
+          <ul class="tl-bullets">
+            <li>Consistently exceeded assigned sales targets through consultative customer engagement.</li>
+            <li>Developed strong business communication, customer discovery, and solution-oriented selling skills.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= EDUCATION & CERTS ================= -->
+  <section>
+    <div class="container two-col reveal">
+      <div>
+        <div class="section-eyebrow">Education</div>
+        <h2 class="section-title" style="font-size:26px; margin-bottom:24px;">Academic background.</h2>
+        <ul class="simple-list">
+          <li>
+            <div><div class="title">Bachelor of Arts, Political Science</div><div class="sub">University of Delhi</div></div>
+            <div class="when">2020 – 2023</div>
+          </li>
+          <li>
+            <div><div class="title">Advanced Digital Marketing Certification (A+ Grade)</div><div class="sub">Hansraj College, University of Delhi</div></div>
+            <div class="when">2022 – 2023</div>
+          </li>
+        </ul>
+      </div>
+      <div>
+        <div class="section-eyebrow">Certifications</div>
+        <h2 class="section-title" style="font-size:26px; margin-bottom:24px;">Continued learning.</h2>
+        <ul class="simple-list">
+          <li><div class="title">Generative AI Virtual Experience Program</div><div class="when">BCG X</div></li>
+          <li><div class="title">Data Analytics Virtual Experience Program</div><div class="when">Deloitte</div></li>
+          <li><div class="title">AI-Powered Marketing Certification</div><div class="when">&nbsp;</div></li>
+          <li><div class="title">Technical SEO Fundamentals</div><div class="when">&nbsp;</div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONTACT ================= -->
+  <section class="contact-section" id="contact">
+    <div class="container reveal">
+      <div class="contact-card">
+        <div class="section-eyebrow" style="justify-content:center;">Open to opportunities</div>
+        <h2 class="section-title contact-title">Let's build the next <em>workflow</em> together.</h2>
+        <p class="section-subtitle" style="margin-inline:auto; text-align:center;">Open to full-time AI Automation Engineer roles, freelance builds, and interesting automation problems.</p>
+        <div class="contact-links">
+          <a class="contact-link" href="mailto:digitalabhi06@gmail.com">✉ digitalabhi06@gmail.com</a>
+          <a class="contact-link" href="tel:+919355573110">☎ +91-9355573110</a>
+          <a class="contact-link" href="https://github.com/AbhishekKLamba" target="_blank" rel="noopener">⌥ GitHub</a>
+          <a class="contact-link" href="https://www.linkedin.com/in/abhishek--lamba" target="_blank" rel="noopener">in LinkedIn</a>
+          <a class="contact-link" href="cv.pdf" download>↓ Download CV</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <span>© 2026 Abhishek Lamba — New Delhi, India</span>
+    <span>AI Automation Engineer</span>
+  </footer>
+
+  <script>
+    // Nav scroll state
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 20);
+    }, { passive: true });
+
+    // Mobile menu
+    const burgerBtn = document.getElementById('burgerBtn');
+    const closeBtn = document.getElementById('closeBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    burgerBtn.addEventListener('click', () => mobileMenu.classList.add('open'));
+    closeBtn.addEventListener('click', () => mobileMenu.classList.remove('open'));
+    mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.remove('open')));
+
+    // Scroll reveal
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduceMotion && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+          if (e.isIntersecting) { e.target.classList.add('in-view'); io.unobserve(e.target); }
+        });
+      }, { threshold: 0.12 });
+      document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+    } else {
+      document.querySelectorAll('.reveal').forEach(el => el.classList.add('in-view'));
+    }
+
+    // Project card cursor glow
+    document.querySelectorAll('[data-tilt]').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', ((e.clientX - r.left) / r.width) * 100 + '%');
+        card.style.setProperty('--my', ((e.clientY - r.top) / r.height) * 100 + '%');
+      });
+    });
+  </script>
+
+</body>
+</html>
